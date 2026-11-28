@@ -413,4 +413,21 @@ describe("AMQP resource lifecycle", { concurrent: false }, () => {
       expect(yield* awaitFirstMessage).toEqual([consumedMessage])
       yield* Fiber.interrupt(fiber)
     }))
+
+  it.effect("consumes more queues than Node's default listener limit without a leak warning", () => {
+    const emitWarning = vi.spyOn(process, "emitWarning")
+    return Effect.gen(function*() {
+      const consumerCount = EventEmitter.defaultMaxListeners + 1
+      const channel = makeConsumingChannel(async () => ({}))
+      const channelRef = yield* SubscriptionRef.make(Option.some<Channel>(channel))
+      const consumers = yield* Effect.forEach(
+        Array.from({ length: consumerCount }),
+        () => collectConsumedMessages(channelRef)
+      )
+      yield* waitForListeners(channel, "close", consumerCount + 1)
+
+      expect(emitWarning).not.toHaveBeenCalled()
+      yield* Effect.forEach(consumers, ({ fiber }) => Fiber.interrupt(fiber))
+    }).pipe(Effect.ensuring(Effect.sync(() => emitWarning.mockRestore())))
+  })
 })

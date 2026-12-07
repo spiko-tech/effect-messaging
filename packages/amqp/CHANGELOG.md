@@ -1,5 +1,11 @@
 # @effect-messaging/amqp
 
+## 1.0.0-beta.3
+
+### Patch Changes
+
+- [#174](https://github.com/spiko-tech/effect-messaging/pull/174) [`856512e`](https://github.com/spiko-tech/effect-messaging/commit/856512e0804150b99db4ce3dcc9bae7cc38e6427) Thanks [@adam-hotait-spiko](https://github.com/adam-hotait-spiko)! - Lift Node's listener limit on the connections and channels the library manages. Every consumer registers a `close` listener on its channel, so a channel consumed by 6 queues or more went past Node's default of 10 listeners and printed `MaxListenersExceededWarning: Possible EventEmitter memory leak detected` at startup and after every reconnect. The listener count is bounded by the number of consumers and nothing leaked.
+
 ## 1.0.0-beta.2
 
 ### Patch Changes

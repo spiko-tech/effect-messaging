@@ -11,6 +11,8 @@ export const resourceStates = new WeakMap<ChannelModel | Channel, "closed" | "sh
 
 /** @internal */
 export const trackResource = <T extends ChannelModel | Channel>(target: T): T => {
+  // Every consumer listens for its channel closing, so the listener count follows the number of consumed queues.
+  target.setMaxListeners(0)
   target.once("close", () => {
     if (!resourceStates.has(target)) {
       resourceStates.set(target, "closed")
